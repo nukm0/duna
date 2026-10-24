@@ -1,32 +1,19 @@
-export const runtime = 'nodejs';
-import {calculate} from '../../pricing';
-import {vehicles,trucks} from '../../vehicles';
-import {freightTotals,type FreightItem} from '../../freight';
-import {validTruckOptions,truckOptionLines} from '../../truck-options';
-import {validStops,extraPointCount,stopLines,validMapSelections,mapSelectionLines} from '../../stops';
+import {cms,getTariffs} from '../../lib/cms';
+import {readQuote} from '../../lib/quote-signature';
+import {validQuoteInput,bodyNames,loadingNames} from '../../lib/shipment';
+import {callbackInput,notifyOrder,type OrderData,type OrderRecord} from '../../lib/orders';
+export const runtime='nodejs';
 export async function POST(req:Request){
- const json=(message:string,status=400)=>Response.json({message},{status});
- if(req.headers.get('origin')!==new URL(req.url).origin)return json('Недопустимый источник запроса.',403);
- const body=await req.text();if(body.length>12000)return json('Слишком большой запрос.',413);
- let d;try{d=JSON.parse(body)}catch{return json('Проверьте данные заявки.')}
- if(!d||typeof d!=='object')return json('Проверьте данные заявки.');
- for(const k of ['name','phone','email','from','to','date'])if(typeof d[k]!=='string'||!d[k].trim()||d[k].length>150)return json('Заполните обязательные поля.');
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)||!/^[-+()\d\s]{6,30}$/.test(d.phone)||!/^\d{4}-\d{2}-\d{2}$/.test(d.date)||d.consent!=='on')return json('Проверьте телефон, почту, дату и согласие.');
- if(typeof d.comment!=='string'||d.comment.length>2000)return json('Проверьте описание груза.');
- const selectedVehicle=vehicles.find(v=>v.id===d.vehicleId);if(!selectedVehicle)return json('Выберите вариант перевозки.');
- const groupage=d.vehicleId==='groupage';
- const truck=groupage?undefined:trucks.find(t=>t.id===d.truckId);if(!groupage&&!truck)return json('Выберите машину.');
- if(!groupage&&!validTruckOptions(d.truckOptions))return json('Проверьте тип кузова и параметры погрузки.');
- let itemText=groupage?'':truckOptionLines(d.truckOptions).join('\n');
- if(groupage){if(!Array.isArray(d.items)||d.items.length<1||d.items.length>30||d.items.some((i:unknown)=>!i||typeof i!=='object'||['length','width','height','weight','quantity','unit'].some(k=>typeof (i as Record<string,unknown>)[k]!=='string')))return json('Проверьте грузовые места.');const totals=freightTotals(d.items as FreightItem[]);if(!totals.valid)return json('Проверьте параметры грузовых мест.');d.weight=totals.weight;d.volume=totals.volume;itemText=d.items.map((i:FreightItem,index:number)=>'Груз '+(index+1)+': '+i.length+' × '+i.width+' × '+i.height+' см; вес одного места '+i.weight+' '+i.unit+'; количество '+i.quantity+'; вращать: '+(i.rotate?'да':'нет')+'; штабелировать: '+(i.stack?'да':'нет')).join('\n');}
- const priced=!groupage&&selectedVehicle.priced&&Boolean(truck?.priced);
- if(!Number.isFinite(d.km)||d.km<=0||d.km>15000||!Number.isFinite(d.weight)||d.weight<=0||d.weight>(truck?.weight??20000)||!Number.isFinite(d.volume)||d.volume<=0||d.volume>(truck?.volume??115))return json('Проверьте расстояние и параметры груза.');
- if(!validStops(d.stops))return json('Укажите адреса: от одной до двух точек погрузки и от одной до двух точек выгрузки.');
- const mapSelections=d.mapSelections??[];if(!validMapSelections(mapSelections,d.stops))return json('Проверьте выбранные точки на карте.');
- const config=process.env;
- if(!config.RESEND_API_KEY||!config.ORDER_EMAIL||!config.MAIL_FROM)return json('Отправка заявок пока не подключена. Для приема заявок компании необходимо подключить почту.',503);
- const result=calculate(d.km,truck?.baseRate??54,extraPointCount(d.stops),truck?.pointRate??0),id=crypto.randomUUID().slice(0,8).toUpperCase();
- const text=`Заявка Дюна №${id}\nВариант перевозки: ${selectedVehicle.name}\nМашина: ${truck?.name??'Подбор для сборного груза'}\n${itemText}\nИмя: ${d.name}\nТелефон: ${d.phone}\nEmail: ${d.email}\nМаршрут: ${d.from} → ${d.to}\n${[...stopLines(d.stops),...mapSelectionLines(mapSelections)].join('\n')}\nРасстояние: ${d.km} км\nВес: ${d.weight} кг\nОбъем: ${d.volume} м³\nДата: ${d.date}\n${priced?`Базовая ставка: ${result.baseRate} ₽/км\nНадбавка за расстояние: +${result.surcharge}%\nОсновная стоимость: ${result.base} ₽\nДополнительные точки: ${result.extraPointCount} × ${result.pointRate} ₽ = ${result.extraPointsCost} ₽\nПредварительная стоимость: ${result.total} ₽`:'Стоимость: по согласованию. Наличие и параметры транспорта требуют подтверждения.'}\nКомментарий: ${d.comment}`;
- try{const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${config.RESEND_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({from:config.MAIL_FROM,to:[config.ORDER_EMAIL],reply_to:d.email,subject:`Дюна: новая заявка №${id}`,text})});if(!r.ok)return json('Почтовый сервис не подтвердил отправку. Попробуйте позднее.',502);return json(`Заявка №${id} отправлена. Мы свяжемся с вами для согласования перевозки.`,200)}catch{return json('Не удалось отправить заявку. Попробуйте позднее.',502)}
+ const reply=(message:string,status=400)=>Response.json({message},{status,headers:{'Cache-Control':'no-store'}});
+ if(req.headers.get('origin')!==new URL(req.url).origin)return reply('Недопустимый источник запроса.',403);
+ const text=await req.text();if(text.length>16000)return reply('Слишком большой запрос.',413);let d;try{d=JSON.parse(text);}catch{return reply('Проверьте данные заявки.');}
+ if(!d||typeof d!=='object'||typeof d.callback!=='boolean'||typeof d.requestId!=='string'||!/^([a-f0-9]{8}-){1}[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(d.requestId)||d.website)return reply('Проверьте данные заявки.');
+ if(typeof d.name!=='string'||!d.name.trim()||d.name.length>100||typeof d.phone!=='string'||!/^[-+()\d\s]{6,30}$/.test(d.phone)||d.consent!=='on'||typeof d.comment!=='string'||d.comment.length>2000||typeof d.email!=='string'||d.email.length>150||(!d.callback&&!d.email)||Boolean(d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)))return reply('Проверьте имя, телефон, email и согласие.');
+ const quote=d.callback?null:readQuote(d.token);if(!d.callback&&(!quote||!validQuoteInput(quote.input)))return reply('Срок расчёта истёк. Рассчитайте стоимость заново.',410);
+ const input=quote?.input??callbackInput(d.input);if(!input)return reply('Проверьте маршрут и параметры груза.');
+ const volume=typeof input.volume==='number'&&Number.isFinite(input.volume)&&input.volume>0&&input.volume<=115?input.volume:null;
+ const pallets=typeof input.pallets==='number'&&Number.isInteger(input.pallets)&&input.pallets>0&&input.pallets<=10000?input.pallets:null;
+ const date=typeof input.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(input.date)?input.date:'';
+ const order:OrderData={from:input.from??'',to:input.to??'',mode:input.mode!,weight:input.weight!,volume:input.mode==='ftl'?volume:null,pallets:input.mode==='ltl'?pallets:null,date,body:input.mode==='ftl'&&input.body?bodyNames[input.body]??null:null,loading:input.mode==='ftl'&&input.loading?loadingNames[input.loading]??null:null,truck:quote?.truckName??null,km:quote?.input.km??null,price:quote?.total??null,days:quote?.days??null,tariffVersion:quote?.tariffVersion??null,operator:d.callback,name:d.name.trim(),phone:d.phone.trim(),email:d.email.trim(),comment:d.comment.trim()};
+ try{const tariffs=await getTariffs();const saved=await cms<{created:boolean;order:OrderRecord}>('create_order',{requestId:d.requestId,order});if(saved.created)await notifyOrder(saved.order,tariffs.managerEmail);return reply('Заявка №'+saved.order.id.slice(0,8).toUpperCase()+' сохранена. Менеджер свяжется с вами для согласования перевозки.',200);}catch(error){return reply('Приём заявок временно недоступен. Попробуйте ещё раз или позвоните оператору.',503);}
 }
-
