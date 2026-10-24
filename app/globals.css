@@ -83,3 +83,5 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield}input[type="
 .shipment-fields,.shipment-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .shipment-fields input,.shipment-fields select,.shipment-route input{min-width:0;max-width:100%;box-sizing:border-box}
 @media(max-width:760px){.shipment-grid{grid-template-columns:minmax(0,1fr)}}
+
+.shipment-city-address{min-width:0;display:grid;gap:16px}.shipment-city-address .city-field{min-width:0}.shipment-city-address input:disabled{opacity:.5;cursor:not-allowed}
