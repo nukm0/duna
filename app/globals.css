@@ -85,3 +85,21 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield}input[type="
 @media(max-width:760px){.shipment-grid{grid-template-columns:minmax(0,1fr)}}
 
 .shipment-city-address{min-width:0;display:grid;gap:16px}.shipment-city-address .city-field{min-width:0}.shipment-city-address input:disabled{opacity:.5;cursor:not-allowed}
+
+.validation-attempted input:invalid,.validation-attempted select:invalid,.validation-attempted textarea:invalid{border:2px solid #ff526b!important;box-shadow:0 0 0 3px #ff526b26!important}
+.validation-attempted input:invalid:focus{outline:2px solid #ff8a9a;outline-offset:2px}
+.validation-attempted .consent:has(input:invalid){border:1px solid #ff526b;border-radius:8px;padding:10px;background:#ff526b12}
+.shipment-error{border:1px solid #ff526b!important;background:#ff526b18!important;color:#ffb8c3!important;padding:12px 14px;border-radius:10px;line-height:1.6}
+/* Unified Duna visual system */
+body{background:radial-gradient(ellipse at 87% 4%,#422052 0,transparent 43rem),#140d21;color:#f7effc}
+header{background:linear-gradient(105deg,#251632,#4d2764);border:1px solid #ba7bd438}
+.hero{background:linear-gradient(125deg,#281938,#452656 70%,#612c71);border:1px solid #cb8be833}
+.shipment-form,.shipment-result,.services article,.specs,.admin-login{background:linear-gradient(150deg,#32203f,#21142f);border:1px solid #ca8ce344;border-radius:22px;box-shadow:0 14px 36px #0d071e50}
+.shipment-result{background:linear-gradient(150deg,#48275e,#231432)}
+.shipment-tabs button[aria-pressed=true]{background:linear-gradient(135deg,#6924ae,#af28cb);box-shadow:0 6px 26px #ad44e44a}
+.shipment-form input:not([type=checkbox]),.shipment-form select,.shipment-dialog input:not([type=checkbox]),.shipment-dialog textarea{background:linear-gradient(120deg,#522180,#67249c);border-color:#b674e1;color:#fff}
+.shipment-form input::placeholder{color:#ead6f4}
+.shipment-note,.shipment-empty{color:#e0c9eb}
+.city-dropdown{z-index:12;max-height:270px;overflow:auto}
+.city-option:focus-visible,.button:focus-visible{outline:2px solid #f4beff;outline-offset:3px}
+footer{border-top:1px solid #ba7bd438}

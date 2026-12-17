@@ -12,7 +12,7 @@ export async function GET(req:Request){
   const response=await fetch(url,{signal:AbortSignal.timeout(8000),cache:'no-store'});
   if(!response.ok)return reply({message:'Подсказки временно недоступны. Введите адрес вручную.'},502);
   const data=await response.json() as {results?:Suggestion[]};const target=normalise(city.split(',')[0]);
-  const cities=(data.results??[]).filter(p=>p.address?.component?.some(c=>c.kind.some(k=>['LOCALITY','PROVINCE'].includes(k.toUpperCase()))&&normalise(c.name)===target)).map(p=>({name:p.title?.text||p.address!.formatted_address!,region:p.subtitle?.text||city,value:p.address?.formatted_address||[p.title?.text,p.subtitle?.text].filter(Boolean).join(', ')})).filter((p,i,all)=>p.name&&all.findIndex(v=>v.value===p.value)===i);
+  const cities=(data.results??[]).filter(p=>p.address?.component?.some(c=>c.kind.some(k=>['LOCALITY','PROVINCE'].includes(k.toUpperCase()))&&normalise(c.name)===target)).map(p=>({name:p.address?.component?.filter(c=>c.kind.some(k=>["STREET","HOUSE"].includes(k.toUpperCase()))).map(c=>c.name).join(", ")||p.title?.text||p.address!.formatted_address!,region:p.subtitle?.text||city,value:p.address?.formatted_address||[p.title?.text,p.subtitle?.text].filter(Boolean).join(', ')})).filter((p,i,all)=>p.name&&all.findIndex(v=>v.value===p.value)===i);
   return reply({cities});
  }catch{return reply({message:'Не удалось загрузить адреса. Можно ввести вручную.'},502);}
 }
