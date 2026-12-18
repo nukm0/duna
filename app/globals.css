@@ -117,3 +117,18 @@ header,.hero,.shipment-form,.shipment-result,.services article,.specs,.shipment-
 .wizard-heading button,.support-trigger{border:1px solid #77808b;border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:700}
 .shipment-error{color:#941828!important}
 @media(max-width:550px){header .navbtn{display:none}.support-trigger{font-size:11px}header .logo{font-size:26px}header .logo img{width:27px}}
+/* High-contrast neutral theme */
+body{background:linear-gradient(155deg,#f8f9fa,#d4d7dc 62%,#b9bec6);color:#16191d}
+body :is(.topline,header,header nav,main section,footer,.shipment-dialog,.admin-page,.city-dropdown,.city-option,.route-list button,.specs,.services article,.shipment-form,.shipment-result){color:#16191d}
+body :is(.topline,header nav,.routes,.transport,.contact-section,.closing,footer,.city-dropdown,.admin-table-wrap,.admin-tariffs,.shipment-dialog,.city-option,.route-list button,.shipment-tabs button,.ftl-offer,.delivery-days,.order-summary,.admin-message,.shipment-success){background:linear-gradient(140deg,#f7f8f9,#dce0e5);border-color:#969da7;color:#16191d;box-shadow:none}
+body :is(main,header,footer,.shipment-dialog,.admin-page) :is(h1,h2,h3,p,label,small,.eyebrow,.logo,.shipment-result-route,.shipment-result-meta,.shipment-result output,.route-caption,.city-pin,.choice-description,.admin-help,.footer-links a,.legal-footer a){color:#20242a}
+body :is(.button,.navbtn,.support-trigger,.step-badge,.service-action,.shipment-tabs button[aria-pressed=true],.admin-tabs button[aria-pressed=true]){background:linear-gradient(140deg,#454b53,#20242a);color:#fff;border-color:#555d67;box-shadow:none}
+body :is(.button,.navbtn,.shipment-tabs button[aria-pressed=true]) :is(span,b,small){color:#fff}
+body :is(.shipment-form,.shipment-dialog,.admin-page) :is(input:not([type=checkbox]),select,textarea){background:#fff;color:#16191d;border-color:#747c86;color-scheme:light}
+body :is(.city-option:hover,.city-option.current){background:#c8cdd4;color:#17191c}
+body :is(.shipment-swap,.operator-icon,.menu-toggle,.wizard-heading button){background:#ebedf0;color:#20242a;border-color:#969da7}
+body :is(.operator-phone,.shipment-dialog a,.ftl-offer button,.route-list button b,.admin-page td,.admin-page td b,.admin-page th,.admin-page td a,.admin-page td small){color:#20242a}
+body .hero-art{filter:grayscale(1)}
+body .shipment-dialog::backdrop{background:#171a21bb}
+body :focus-visible{outline-color:#454b53}
+body .shipment-error{color:#90172a!important;background:#fff1f2!important}
