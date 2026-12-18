@@ -12,7 +12,7 @@ export default function CityRouteMap(props:Props){
   const currentMap=map.current, ymaps=api.current;
   if(!ready||!currentMap||!ymaps)return;
   let cancelled=false;
-  const markers:unknown[]=[];
+  const markers:unknown[]=[];let preview:MultiRoute|undefined;
   setPinError(false);
   const inputs=[{address:props.pickup,label:'Погрузка',city:props.from},{address:props.delivery,label:'Выгрузка',city:props.to}].filter(p=>p.address);
   Promise.allSettled(inputs.map(async p=>{
@@ -30,11 +30,14 @@ export default function CityRouteMap(props:Props){
     markers.push(marker);currentMap.geoObjects.add(marker);
    }
    if(points.length===1)currentMap.setCenter(points[0].point,15);
-   if(points.length>1){const [a,b]=points.map(p=>p.point);const span=Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
+   if(points.length>1){
+    preview=new ymaps.multiRouter.MultiRoute({referencePoints:points.map(p=>p.point),params:{routingMode:'auto',results:1,avoidTrafficJams:false}},{boundsAutoApply:true,routeActiveStrokeColor:'#343a42',routeActiveStrokeWidth:5,wayPointVisible:false});
+    currentMap.geoObjects.add(preview);
+    const [a,b]=points.map(p=>p.point);const span=Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
     currentMap.setCenter([(a[0]+b[0])/2,(a[1]+b[1])/2],Math.min(15,Math.max(2,Math.floor(Math.log2(60/Math.max(.001,span))))));
    }
   });
-  return()=>{cancelled=true;if(map.current===currentMap)markers.forEach(marker=>currentMap.geoObjects.remove(marker));};
+  return()=>{cancelled=true;if(map.current===currentMap){markers.forEach(marker=>currentMap.geoObjects.remove(marker));if(preview)currentMap.geoObjects.remove(preview);}};
  },[ready,props.pickup,props.delivery,props.from,props.to]);
  useEffect(()=>{seq.current++;if(timer.current)clearTimeout(timer.current);if(route.current&&map.current)map.current.geoObjects.remove(route.current);route.current=null;setDistance(null);},[props.from,props.to]);
  useEffect(()=>{
@@ -52,7 +55,7 @@ export default function CityRouteMap(props:Props){
    const names=[latest.current.from,latest.current.to];
    if(results.some((r,i)=>!r.geoObjects.get(0)?.getLocalities().some(name=>normalise(name)===normalise(names[i])))){fail();return;}
    const points=results.map(r=>r.geoObjects.get(0)?.geometry.getCoordinates());if(points.some(p=>!p)){fail();return;}
-   const current=new api.current.multiRouter.MultiRoute({referencePoints:points as [number,number][],params:{routingMode:'auto',results:1,avoidTrafficJams:false}},{boundsAutoApply:true,routeActiveStrokeColor:'#a32be2',routeActiveStrokeWidth:5,wayPointStartIconFillColor:'#a32be2',wayPointFinishIconFillColor:'#a32be2'});route.current=current;
+   const current=new api.current.multiRouter.MultiRoute({referencePoints:points as [number,number][],params:{routingMode:'auto',results:1,avoidTrafficJams:false}},{visible:!latest.current.pickup||!latest.current.delivery,boundsAutoApply:!latest.current.pickup||!latest.current.delivery,routeActiveStrokeColor:'#a32be2',routeActiveStrokeWidth:5,wayPointStartIconFillColor:'#a32be2',wayPointFinishIconFillColor:'#a32be2'});route.current=current;
    const update=()=>{if(request!==seq.current||finished)return;const metres=current.getActiveRoute()?.properties.get('distance')?.value;if(!metres||!Number.isFinite(metres))return;finished=true;if(timer.current)clearTimeout(timer.current);const km=mapDistanceKm(metres);setDistance(km);latest.current.onRoute(km);};
    current.model.events.add('requestsuccess',update);current.events.add('activeroutechange',update);current.model.events.add('requestfail',fail);map.current.geoObjects.add(current);
   }).catch(fail);

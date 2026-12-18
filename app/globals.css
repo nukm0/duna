@@ -103,3 +103,17 @@ header{background:linear-gradient(105deg,#251632,#4d2764);border:1px solid #ba7b
 .city-dropdown{z-index:12;max-height:270px;overflow:auto}
 .city-option:focus-visible,.button:focus-visible{outline:2px solid #f4beff;outline-offset:3px}
 footer{border-top:1px solid #ba7bd438}
+header .logo{color:#111;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:5px}
+header .logo span{grid-column:2;color:#3f4248}
+body{background:linear-gradient(155deg,#f5f6f7,#d3d6db 55%,#aeb4bc);color:#181a1e}
+header,.hero,.shipment-form,.shipment-result,.services article,.specs,.shipment-dialog,.admin-login{background:linear-gradient(140deg,#fafbfc,#e0e3e7);color:#16191d;border-color:#a6adb6;box-shadow:0 12px 32px #1f293717}
+.hero h1,.hero p,.section-title h2,.shipment-result h3,.shipment-dialog h2,.shipment-dialog label,.shipment-form label,.shipment-note,.shipment-empty,.shipment-dialog>p,.eyebrow,header nav a{color:#22272e}
+.shipment-form input:not([type=checkbox]),.shipment-form select,.shipment-dialog input:not([type=checkbox]),.shipment-dialog textarea{background:#fff;color:#16191d;border-color:#777f89}
+.shipment-form input::placeholder{color:#656b75}
+.shipment-tabs button{background:#dfe3e8;color:#171a1f;border-color:#9ba2ac}
+.shipment-tabs button[aria-pressed=true],.shipment-calculate,.shipment-order,.support-trigger{background:linear-gradient(135deg,#454c56,#181c22);color:#fff}
+.shipment-tabs button small{color:inherit}
+.wizard-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;color:#323942}
+.wizard-heading button,.support-trigger{border:1px solid #77808b;border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:700}
+.shipment-error{color:#941828!important}
+@media(max-width:550px){header .navbtn{display:none}.support-trigger{font-size:11px}header .logo{font-size:26px}header .logo img{width:27px}}
