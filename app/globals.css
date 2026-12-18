@@ -162,3 +162,19 @@ body .shipment-result output{color:#161616;background:none;-webkit-text-fill-col
 body :is(.legal-page section,.route-caption,.admin-page th,.admin-settings-fields){background:#ededed;color:#242424;border-color:#a5a5a5}
 body :is(.footer-links a,.legal-footer a,.topline a,.legal-back):hover{color:#111;text-decoration:underline}
 body .shipment-dialog .consent input{accent-color:#424242}
+header#top{position:sticky;top:8px;z-index:20}
+header #navigation a{white-space:nowrap}
+main section[id]{scroll-margin-top:108px}
+body .site-footer{display:block;margin:24px 3.5%;padding:clamp(18px,4vw,44px);border:1px solid #969696;border-radius:22px;background:linear-gradient(145deg,#f9f9f9,#dedede)}
+.site-footer-grid{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr;gap:25px}
+body .site-footer-grid>nav,.site-footer-grid>div{display:grid;align-content:start;gap:11px;position:static;padding:0;margin:0;border:0;background:none;box-shadow:none}
+body .site-footer-grid a{padding:0;border:0;background:none;color:#222;text-decoration:none;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+body .site-footer-grid a:hover,.site-footer-bottom a:hover{text-decoration:underline}
+body .site-footer-grid b{font-size:15px;color:#191919}
+body .site-footer-brand .logo{display:flex;align-items:center;gap:7px;font-size:33px;line-height:1}
+body .site-footer-grid p{margin:0;font-size:14px;color:#373737}
+.site-footer-bottom{margin-top:28px;padding-top:16px;border-top:1px solid #a2a2a2;display:flex;gap:15px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+body .site-footer-bottom :is(span,a){color:#333;font-size:12px}
+@media(max-width:950px){.site-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}header#top .navbtn{display:none}}
+@media(max-width:760px){header#top #navigation.is-open{overflow:auto;max-width:100%}.site-footer-grid{gap:24px 14px}}
+@media(max-width:380px){.site-footer-grid{grid-template-columns:1fr}}
