@@ -1,4 +1,4 @@
-import {cms,getTariffs} from '../../lib/cms';
+import {cms,cmsConfigured,getTariffs} from '../../lib/cms';
 import {readQuote} from '../../lib/quote-signature';
 import {validQuoteInput,bodyNames,loadingNames} from '../../lib/shipment';
 import {callbackInput,notifyOrder,type OrderData,type OrderRecord} from '../../lib/orders';
@@ -16,5 +16,6 @@ export async function POST(req:Request){
  const date=typeof input.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(input.date)?input.date:'';
  if([d.pickupAddress,d.deliveryAddress].some(v=>v!==undefined&&(typeof v!=='string'||v.length>300)))return reply('Проверьте адреса.');
  const order:OrderData={from:input.from??'',to:input.to??'',pickupAddress:(d.pickupAddress||'').trim(),deliveryAddress:(d.deliveryAddress||'').trim(),mode:input.mode!,weight:input.weight!,volume:input.mode==='ftl'?volume:null,pallets:input.mode==='ltl'?pallets:null,date,body:input.mode==='ftl'&&input.body?bodyNames[input.body]??null:null,loading:input.mode==='ftl'&&input.loading?loadingNames[input.loading]??null:null,truck:quote?.truckName??null,km:quote?.input.km??null,price:quote?.total??null,days:quote?.days??null,tariffVersion:quote?.tariffVersion??null,operator:d.callback,name:d.name.trim(),phone:d.phone.trim(),email:d.email.trim(),comment:d.comment.trim()};
+ if(!cmsConfigured())return Response.json({localOrder:{id:d.requestId,created_at:new Date().toISOString(),data:order}},{headers:{'Cache-Control':'no-store'}});
  try{const tariffs=await getTariffs();const saved=await cms<{created:boolean;order:OrderRecord}>('create_order',{requestId:d.requestId,order});if(saved.created)await notifyOrder(saved.order,tariffs.managerEmail);return reply('Заявка №'+saved.order.id.slice(0,8).toUpperCase()+' сохранена. Менеджер свяжется с вами для согласования перевозки.',200);}catch(error){return reply('Приём заявок временно недоступен. Попробуйте ещё раз или позвоните оператору.',503);}
 }
