@@ -154,3 +154,11 @@ body #faq details summary:hover,body #faq details[open] summary{background:#dede
 body #faq details summary span{color:#313131}
 body #faq details summary:focus-visible{outline:2px solid #383838;outline-offset:-4px}
 body #faq details p{color:#303030;padding:14px 18px;margin:0;border-top:1px solid #b2b2b2}
+/* Match secondary text and controls to their actual surfaces. */
+body :is(.hero-facts b,.hero-facts span,.specs b,.specs span,.route-caption span,.city-help,.legal-footer>span,.topline a,.shipment-dialog .close,.legal-back,.legal-page dt,.legal-placeholder,.legal-page section p){color:#303030}
+body :is(.city-field>label::before,.shipment-tabs button[aria-pressed=true] i){color:#353535}
+body .shipment-fields select option{background:#fff;color:#202020}
+body .shipment-result output{color:#161616;background:none;-webkit-text-fill-color:currentColor}
+body :is(.legal-page section,.route-caption,.admin-page th,.admin-settings-fields){background:#ededed;color:#242424;border-color:#a5a5a5}
+body :is(.footer-links a,.legal-footer a,.topline a,.legal-back):hover{color:#111;text-decoration:underline}
+body .shipment-dialog .consent input{accent-color:#424242}
