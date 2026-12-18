@@ -230,3 +230,11 @@ body :is(input,select,textarea):focus{background:#fff!important;border-color:#62
 body :is(input,textarea):is(:autofill,:-webkit-autofill){-webkit-box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#171717!important}
 body :is(input,textarea)::selection{background:#d6d6d6;color:#171717}
 body .validation-attempted :is(input,select,textarea):invalid{border-color:#c43042!important}
+/* Address and city suggestions match the calculator selects. */
+body .shipment-form .city-dropdown{padding:6px;background:#fff;border:1px solid #929292;border-radius:12px;box-shadow:0 8px 20px #0002;color:#242424}
+body .shipment-form .city-option{display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;gap:9px;width:100%;min-height:44px;padding:8px 10px;background:#fff;color:#202020;border:0;border-radius:8px;text-align:left;font:inherit;font-size:14px;line-height:1.4}
+body .shipment-form .city-option :is(b,small){display:block;white-space:normal;overflow-wrap:anywhere;color:#333}
+body .shipment-form .city-option small{font-size:12px;margin-top:2px;color:#505050}
+body .shipment-form .city-option:is(:hover,.current,[aria-selected=true]){background:#e5e5e5}
+body .shipment-form :is(select,.city-field input){border-radius:10px;min-height:44px;font-size:16px}
+body .shipment-form :is(.city-help,.city-dropdown>p){color:#505050;padding-inline:10px}
