@@ -147,3 +147,10 @@ body .services{gap:1px;border:1px solid #898989;border-radius:14px;overflow:hidd
 body .services article{border:0;border-radius:0;background:linear-gradient(145deg,#fff,#ececec);color:#191919}
 body .services article p,body .routes p{color:#303030}
 @media(max-width:600px){body main>section:not(.hero){margin:16px 3%;padding:18px}body .route-list button{padding:12px;flex-wrap:wrap;justify-content:flex-start}}
+/* FAQ: readable questions and clear expandable rows */
+body #faq details{border:1px solid #a2a2a2;border-radius:12px;margin:10px 0;background:#f5f5f5;overflow:hidden}
+body #faq details summary{color:#202020;background:#f7f7f7;padding:16px 18px;font-weight:650;line-height:1.45;cursor:pointer}
+body #faq details summary:hover,body #faq details[open] summary{background:#dedede;color:#171717}
+body #faq details summary span{color:#313131}
+body #faq details summary:focus-visible{outline:2px solid #383838;outline-offset:-4px}
+body #faq details p{color:#303030;padding:14px 18px;margin:0;border-top:1px solid #b2b2b2}
